@@ -1,109 +1,148 @@
+---
+title: PortPy
+hide:
+  - navigation
+  - toc
+---
 
-# **What is PortPy?**
+<div class="pp-hero" markdown>
+<div markdown>
 
-<img src="./images/Linac.gif" align="right" alt="Radiotherapy 101" width="40%" height="40%" margin-right="10px">
+# Planning and Optimization for Radiation Therapy in Python
 
-**PortPy**, short for **P**lanning and **O**ptimization for **R**adiation **T**herapy, is an open-source Python library 
-designed to advance cancer radiotherapy treatment planning optimization. Radiotherapy plays a critical role in 
-treating over half of all cancer patients, whether as a standalone treatment or in combination with surgery, 
-chemotherapy, or immunotherapy. It works by delivering high-energy radiation beams to tumors, aiming to destroy 
-cancerous cells while minimizing damage to the surrounding healthy tissues. 
-Since every patient has a unique anatomy, the radiation beam’s shape, angle, and intensity must be carefully 
-customized. The objective is to maximize tumor dose while minimizing exposure to nearby organs at risk—a 
-challenge that translates into solving large-scale, patient-specific mathematical optimization problems.
+<p class="pp-tagline">
+An open-source platform, benchmark dataset and baseline algorithms for cancer radiotherapy
+treatment-planning research — built for medical physicists, optimization researchers and the
+AI/ML community.
+</p>
 
-PortPy aims to accelerate research in this interdisciplinary field by providing tools and algorithms 
-to model and solve these complex optimization problems, as well as to visualize and quantitatively 
-evaluate the resulting treatment plans (see image below).
+<div class="pp-badges" markdown>
+[![PyPI](https://img.shields.io/pypi/v/portpy?color=darkgreen&label=PyPI)](https://pypi.org/project/portpy/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](getting-started/installation.md)
+[![License](https://img.shields.io/badge/license-Apache%202.0%20%2B%20Commons%20Clause-lightgrey)](https://github.com/PortPy-Project/PortPy/blob/master/LICENSE.txt)
+[![CI](https://github.com/PortPy-Project/PortPy/actions/workflows/ci.yml/badge.svg)](https://github.com/PortPy-Project/PortPy/actions/workflows/ci.yml)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-PortPy__Dataset-yellow)](https://huggingface.co/datasets/PortPy-Project/PortPy_Dataset)
+[![NeurIPS 2026](https://img.shields.io/badge/paper-NeurIPS%202026-b31b1b)](publications.md)
+[![Downloads](https://static.pepy.tech/badge/portpy)](https://pepy.tech/project/portpy)
+</div>
 
+[Get started](getting-started/index.md){ .md-button .md-button--primary }
+[Benchmark](benchmark/index.md){ .md-button }
+[Tutorials](tutorials/index.md){ .md-button }
+[GitHub](https://github.com/PortPy-Project/PortPy){ .md-button }
 
-<img src="./images/Visualization.png" align="center" width="100%" height="70%">
+</div>
+<div class="pp-hero-media" markdown>
+![A linear accelerator rotates around a patient while the multi-leaf collimator shapes each beam to the tumor](images/PortPy_Linac_intro.gif)
+</div>
+</div>
 
-[//]: # ()
-[//]: # (# 👀 What is Radiotherapy Treatment Planning Optimization?)
+Radiotherapy treats roughly half of all cancer patients by aiming high-energy beams at a tumor from
+many directions. Deciding the angle, shape and intensity of those beams for each patient is a
+large-scale, multi-criteria, often non-convex optimization problem that has to be solved under
+clinical time pressure. **PortPy** gives researchers a common, clinically grounded environment to
+study that problem: real patient data with everything an optimizer needs, algorithms that are used
+in the clinic, deep-learning baselines, and evaluation tools that judge a plan the way a clinic would.
 
-[//]: # (<img src="./images/Linac_infMatrix.png" align="center" width="100%" height="70%">)
+<div class="pp-cards" markdown>
+<div class="pp-card" markdown>
+### :material-database: Clinically realistic data
+200 lung and 129 prostate patients with beamlet-to-voxel dose matrices, beams, voxels, expert beam
+selections, reference plans and clinical criteria, all extracted from the FDA-approved Eclipse
+treatment planning system.
+[Dataset →](benchmark/dataset.md)
+</div>
+<div class="pp-card" markdown>
+### :material-chart-bell-curve-cumulative: Clinically deployed algorithms
+IMRT fluence-map optimization, VMAT and step-and-shoot IMRT via column generation and sequential
+convex programming — the engine of MSK's automated planning system ECHO, used on more than 10,000
+patients.
+[Concepts →](concepts/imrt-vmat.md)
+</div>
+<div class="pp-card" markdown>
+### :material-target: Global-optimality references
+Mixed-integer formulations for VMAT, IMRT, beam orientation and DVH constraints give slow but exact
+answers against which fast heuristics and learned methods can be measured.
+[Tutorials →](tutorials/index.md#how-far-from-the-global-optimum-mixed-integer-references)
+</div>
+<div class="pp-card" markdown>
+### :material-brain: An end-to-end AI benchmark
+PortPy.AI (NeurIPS 2026) defines three tasks with frozen splits, baselines and a two-level evaluation
+that scores the deliverable plan, not just the prediction.
+[Benchmark →](benchmark/index.md)
+</div>
+<div class="pp-card" markdown>
+### :material-hospital-building: Deliverable, TPS-ready plans
+Real multi-leaf-collimator modelling; plans export as DICOM-RT and import into a clinical TPS for
+recalculation. Eclipse users can bring their own patients.
+[Export →](user-guide/export.md)
+</div>
+<div class="pp-card" markdown>
+### :material-puzzle: Open and interoperable
+Problems are built in CVXPY (swap solvers in one line), data lives on Hugging Face, plans visualize
+in 3D Slicer, and the whole stack is plain Python.
+[Ecosystem →](ecosystem/index.md)
+</div>
+</div>
 
-[//]: # ()
-[//]: # (In radiotherapy, the patient lies on a couch while a )
+## A plan in a dozen lines
 
-[//]: # (linear accelerator rotates around them to deliver radiation &#40;Figure a&#41;. The radiation beams are shaped using )
+```python
+import portpy.photon as pp
 
-[//]: # (a set of metal leaves known as a multi-leaf collimator &#40;MLC&#41;, which dynamically move in-and-out to modulate )
+data = pp.DataExplorer(hf_repo_id="PortPy-Project/PortPy_Dataset", local_download_dir="./portpy_data")
+data.patient_id = "Lung_Patient_3"
+data.filter_and_download_hf_dataset()                      # ~2 GB with the expert-selected beams
+ct, structs, beams = pp.CT(data), pp.Structures(data), pp.Beams(data)
 
-[//]: # (the beam shape. This allows radiation to be precisely targeted at the tumor from multiple directions, )
+protocol = "Lung_2Gy_30Fx"
+criteria = pp.ClinicalCriteria(data, protocol_name=protocol)
+opt_params = data.load_config_opt_params(protocol_name=protocol)
+structs.create_opt_structures(opt_params=opt_params, clinical_criteria=criteria)
+inf_matrix = pp.InfluenceMatrix(ct=ct, structs=structs, beams=beams)
+plan = pp.Plan(ct=ct, structs=structs, beams=beams, inf_matrix=inf_matrix, clinical_criteria=criteria)
 
-[//]: # (effectively placing it in the crossfire &#40;Figure b&#41;. Optimizing the angle, shape, and intensity of these )
+opt = pp.Optimization(plan, opt_params=opt_params, clinical_criteria=criteria)
+opt.create_cvxpy_problem()
+sol = opt.solve(solver="SCS", verbose=False)               # free; MOSEK/Gurobi are much faster
 
-[//]: # (beams for each individual patient, can be formulated as a mathematical optimization problem. )
+pp.Visualization.plot_dvh(plan, sol=sol, struct_names=["PTV", "CORD", "ESOPHAGUS", "LUNGS_NOT_GTV"])
+pp.Evaluation.display_clinical_criteria(plan, sol=sol, clinical_criteria=criteria)
+```
 
-[//]: # (For this, the patient's anatomy is discretized into 3D voxels and each beam is subdivided into 2D beamlets and )
+<figure markdown>
+![Dose color map, beamlet intensity map, DVH and plan-quality table produced by PortPy](images/Visualization.png){ width="100%" }
+<figcaption>What you get back: (a) dose overlaid on the CT, (b) a beam's fluence map, (c) dose-volume histograms, (d) a colour-coded clinical scorecard.</figcaption>
+</figure>
 
-[//]: # (the radiation dose contribution from each beamlet to each )
+[Walk through it step by step →](getting-started/first-plan.md)
 
-[//]: # (voxel is precomputed &#40;Figure c&#41;, and stored in a matrix commonly referred to as the dose influence matrix )
+## How PortPy fits together
 
-[//]: # (&#40;or dose deposition matrix&#41;. )
+<figure markdown>
+![PortPy architecture: data management, plan generation and plan evaluation modules with their external packages](images/PortPy_Workflow_rev1.png){ width="100%" }
+</figure>
 
-[//]: # ()
-[//]: # (PortPy provides tools to model and solve these optimization problems that are often large-scale and non-convex.)
+| Module | What it does | Where to read more |
+|---|---|---|
+| **Data management** | Browse, filter and download the benchmark dataset; load CT, structures, beams; build, down-sample or sparsify the dose-influence matrix | [Data](data/index.md) |
+| **Plan generation** | Formulate and solve planning problems with CVXPY; VMAT and step-and-shoot IMRT with deliverability constraints; MIP references; deep-learning dose prediction | [User guide](user-guide/index.md) |
+| **Plan evaluation** | DVHs, dose maps, fluence maps, clinical scorecards, overall plan score; 3D Slicer; DICOM-RT export to a TPS | [Evaluating a plan](concepts/evaluation.md) |
 
-[//]: # (PortPy also provides a set of tools for visual and quantitative assessment of treatment plans, including: dose distribution &#40;Figure e&#41;)
+## News
 
-[//]: # (beamlet intensity maps for individual beams &#40;Figure e&#41;, dose-volume histograms &#40;DVHs, Figure f&#41;, and a color-coded table that)
+- **October 2026 — PortPy 1.2.1.** Step-and-shoot IMRT with several apertures per beam
+  (`portpy.photon.imrt_scp`), transformer baselines for beamlet-dose prediction, overall plan score,
+  and the frozen benchmark splits shipped with the package. [Changelog →](community/changelog.md)
+- **2026 — PortPy.AI accepted at NeurIPS 2026** (Evaluations and Datasets Track). [Benchmark →](benchmark/index.md)
+- **August 2026 — PortPy 1.2.0.** Beamlet dose-prediction pipeline, `portpy.ai.inference`, plan-quality scorecards.
+- **September 2025 — 129 prostate patients** added to the Hugging Face dataset.
 
-[//]: # (compares quantitative dose metrics against clinical criteria &#40;Figure g&#41;.)
+## Citing PortPy
 
-[//]: # ()
-[//]: # (<img src="./images/Visualization.png" align="center" width="90%" height="60%">)
+If PortPy or the PortPy.AI benchmark is useful in your research, please cite the NeurIPS 2026 paper.
+The BibTeX entry and the full list of PortPy publications are on the [Publications](publications.md) page.
 
-[//]: # ()
-
-
-## 🚀 PortPy Main Features
-
-- **IMRT/VMAT Planning Optimization (including AI):**  
-  Includes support for IMRT fluence map optimization and leaf sequencing (see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/1_basic_tutorial.ipynb)), 
-VMAT direct aperture optimization 
-(see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/vmat_scp_tutorial.ipynb)), 
-AI-based dose-prediction IMRT 
-(see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/imrt_dose_prediction.ipynb)) 
-and VMAT (see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/vmat_scp_dose_prediction.ipynb)) planning. 
-
-- **Integration with Commercial TPS:**  
-  PortPy outputs IMRT/VMAT plans in DICOM-RT format which can be exported into commercial TPSs 
-(see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/vmat_tps_import.ipynb)). For Eclipse TPS users:
-    - PortPy outputs IMRT optimal fluence maps in an Eclipse-compatible format (see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/imrt_tps_import.ipynb)).
-    - It supports automated data extraction (e.g., beamlets, voxels, dose influence matrix)  
-  from Eclipse via its scripting API in a PortPy-compatible format (see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/eclipse_photon_dose_calculation.ipynb)).
-
-- **Benchmark Datasets:**  
-  Provides access to a curated dataset of **100 lung cancer patients** with all necessary components for treatment planning optimization 
-(beamlet, voxel, pre-computed dose influence matrix). IMRT plans generated using our in-house automated planning 
-system, **ECHO**, are included for benchmarking  
-
-- **Globally Optimal IMRT/VMAT Plans:**  
-  Implements slow but exact algorithms (e.g., Mixed-Integer Programming) to compute globally optimal plans, useful for benchmarking and validating heuristic algorithms.
-
-
-## 📢 News
-- **[PortPy v1.1.1 released]** The following features have been added:
-
-     - **Prostate dataset added**: 129 Prostate patients have been added and is now hosted on [HuggingFace](https://huggingface.co/datasets/PortPy-Project). This dataset expands PortPy’s resources for advancing radiotherapy research(see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/1_basic_tutorial.ipynb)).
-     - **Enhanced data explorer**: Added new methods to DataExplorer for accessing data directly from Hugging Face.
-     - **Faster optimization**: Eliminated redundant constraints for faster optimization.
-
-- **[PortPy v1.1.0 released]** The following features have been added:
-    
-     - **Eclipse users can use their own dataset**: For more info, see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/eclipse_photon_dose_calculation.ipynb).
-     - **Lung benchmark dataset expanded**: Lung dataset expanded to 100 patients and is now hosted on [HuggingFace](https://huggingface.co/datasets/PortPy-Project), 
-      making it easier to access and use them in your research (see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/1_basic_tutorial.ipynb)).
-     - **VMAT column generation algorithm added**: It finds a "warm start" 
-      (i.e., good but not neceassirily optimal) solution quickly for the current VMAT SCP (Sequential Convex Programming) optimization algorithm (see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/vmat_scp_tutorial.ipynb)).
-     - **Enhanced visualization**: The evaluation table has been improved for better readability and analysis (see [notebook](https://github.com/PortPy-Project/PortPy/blob/master/examples/1_basic_tutorial.ipynb)). 
-
-
-
-## 🛎️ Join Our Mailing List
-- **Subscribe to receive news about major releases and new features.**
-<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSciIhxOCXT_x4BjODfkhdQe_Fx1vU0xrJ4X3HJsTPH-GLfaqg/viewform?embedded=true" width="640" height="553" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
+!!! warning "Research use only"
+    PortPy is a research platform. It is not a medical device and must not be used for clinical
+    decision-making or patient treatment.

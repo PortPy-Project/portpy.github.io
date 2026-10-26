@@ -1,128 +1,238 @@
+# MkDocs configuration for the PortPy documentation website
+# Theme: Material for MkDocs. Build: `mkdocs build` (see README.md for the sync step).
 
-# MkDocs configuration file for the PortPy documentation site.
-# This file defines the site title, theme, navigation structure, plugins, and custom styling/scripts.
-# It uses the Material for MkDocs theme and includes pages for user guides, tutorials, API reference, and more.
+site_name: PortPy
+site_url: https://portpy-project.github.io/portpy.github.io/
+site_description: >-
+  PortPy — Planning and Optimization for Radiation Therapy in Python. Open-source platform,
+  benchmark dataset and baseline algorithms for radiotherapy treatment-planning research.
+site_author: PortPy contributors
+copyright: >-
+  Copyright &copy; 2022–2026 the PortPy authors, Memorial Sloan Kettering Cancer Center.
+  Code: Apache 2.0 + Commons Clause. Data: CC BY-NC 4.0.
 
-# ----  Site metadata shown in the browser and used for SEO --------
+repo_url: https://github.com/PortPy-Project/PortPy
+repo_name: PortPy-Project/PortPy
+edit_uri: ""
 
-#site_name: PortPy
-site_name: ""
-site_description: Open-source Python library for radiation therapy planning and optimization.
-site_author: PortPy Contributors
-repo_url: https://github.com/PortPy-Project/PortPy  # Link to the GitHub repository (shown in top-right corner)
-repo_name: PortPy on GitHub
-
-# ---- Theme and appearance settings using Material for MkDocs --------
-
+# ---------------------------------------------------------------------------
 theme:
   name: material
-  logo: images/PortPy_logo.png                      # Logo shown in the navigation bar
-  favicon: images/PortPy_logo.png                   # Icon shown in browser tabs
-  palette:                                          # Define light and dark color schemes                          
-    - scheme: default
-      primary: "#4051b5"
-      accent: "#009688"
+  logo: images/PortPy_logo.png
+  favicon: images/PortPy_logo.png
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: teal
       toggle:
-        icon: material/weather-sunny
+        icon: material/weather-night
         name: Switch to dark mode
-    - scheme: slate
-      primary: teal
-      accent: lime
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: teal
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
-
-  # Set fonts for text and code                                                     
   font:
-    text: Roboto
-    code: Roboto Mono
+    text: Inter
+    code: JetBrains Mono
   features:
-#    - navigation.expand
-    - navigation.instant                              # Instantly loads new pages without full reload
-    #- navigation.tabs                                 # Displays top-level navigation as horizontal tabs    
-    - navigation.top                                  # Keeps the top navigation bar visible while scrolling (sticky header)
-    #- toc.integrate                                   # Integrates table of contents into the side navigation
-    - search.suggest                                  # Suggests search terms as you type
-    - search.highlight                                # Highlights search terms in the results
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - navigation.instant
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+  icon:
+    repo: fontawesome/brands/github
 
-    - content.code.annotate                       # works with the pymdownx.inlinehilite and pymdownx.snippets extensions.  
-                                                  # It allows highlighting specific parts of code and provides explanations inline using custom syntax.(like ==highlight== or --comment-- formats)
-    - content.code.copy                           # Adds a copy button to code blocks for easy copying 
-
-
-# --------Navigation structure for the sidebar and top menu --------
-
+# ---------------------------------------------------------------------------
 nav:
   - Home: index.md
-  - Quick Start: quick_start.md
-  - FAQ: FAQ.md
-  - Contact Us: contact_us.md
-  - Resources: resources.md
-#  - Tutorials:
-#      - Introduction: tutorials/introduction.md
-#      - Data Loading: tutorials/data_loading.md
-#      - Plan Optimization: tutorials/plan_optimization.md
-#      - Plan Evaluation: tutorials/plan_evaluation.md
-#      - Global Optimization: tutorials/global_optimization.md
-#      - TPS Integration: tutorials/tps_integration.md
-#  #- Benchmark Datasets: benchmark_datasets.md
-#  - Extensions:
-#      - Overview: extensions/overview.md
-#      - CompressRTP: extensions/compressRTP.md
-#      - ECHO-VMAT: extensions/echo_vmat.md
+  - Getting started:
+      - getting-started/index.md
+      - Installation: getting-started/installation.md
+      - Download data: getting-started/download-data.md
+      - Your first plan: getting-started/first-plan.md
+      - Solvers: getting-started/solvers.md
+      - FAQ: getting-started/faq.md
+  - Concepts:
+      - concepts/index.md
+      - Radiotherapy planning 101: concepts/radiotherapy-101.md
+      - Problem formulation: concepts/formulation.md
+      - IMRT, VMAT and deliverability: concepts/imrt-vmat.md
+      - Evaluating a plan: concepts/evaluation.md
+  - Tutorials:
+      - tutorials/index.md
+      - Start here:
+          - Basic tutorial: tutorials/notebooks/1_basic_tutorial.ipynb
+          - Structure operations: tutorials/notebooks/structure_operations.ipynb
+          - Influence-matrix down-sampling: tutorials/notebooks/inf_matrix_down_sampling.ipynb
+          - Influence-matrix sparsification: tutorials/notebooks/inf_matrix_sparsification.ipynb
+      - IMRT and VMAT planning:
+          - VMAT with SCP: tutorials/notebooks/vmat_scp_tutorial.ipynb
+          - Step-and-shoot IMRT with SCP: tutorials/notebooks/imrt_scp_tutorial.ipynb
+          - Dose mimicking: tutorials/notebooks/dose_mimicking.ipynb
+      - Global optimality (MIP):
+          - VMAT global optimum: tutorials/notebooks/vmat_global_optimal.ipynb
+          - IMRT global optimum: tutorials/notebooks/imrt_global_optimal.ipynb
+          - Beam-orientation optimization: tutorials/notebooks/beam_orientation_global_optimal.ipynb
+          - DVH constraints: tutorials/notebooks/dvh_constraint_global_optimal.ipynb
+      - AI dose prediction:
+          - Beamlet-dose prediction (Task 1): tutorials/notebooks/beamlet_dose_prediction.ipynb
+          - IMRT dose prediction (Task 2): tutorials/notebooks/imrt_dose_prediction.ipynb
+          - VMAT dose prediction (Task 2): tutorials/notebooks/vmat_scp_dose_prediction.ipynb
+      - Clinical integration:
+          - IMRT plan into a TPS: tutorials/notebooks/imrt_tps_import.ipynb
+          - VMAT plan into a TPS: tutorials/notebooks/vmat_tps_import.ipynb
+          - Your own patients from Eclipse: tutorials/notebooks/eclipse_photon_dose_calculation.ipynb
+          - 3D Slicer: tutorials/notebooks/3d_slicer_integration.ipynb
+  - Benchmark:
+      - benchmark/index.md
+      - Dataset: benchmark/dataset.md
+      - Tasks: benchmark/tasks.md
+      - Evaluation protocol: benchmark/protocol.md
+      - Baseline results: benchmark/baselines.md
+  - Data:
+      - data/index.md
+      - Patient folder format: data/format.md
+      - DataExplorer: data/data-explorer.md
+      - Bring your own patients: data/bring-your-own.md
+      - Licenses and attribution: data/licenses.md
+  - User guide:
+      - user-guide/index.md
+      - Configuration files: user-guide/configuration.md
+      - Structures: user-guide/structures.md
+      - Influence matrix: user-guide/influence-matrix.md
+      - Optimization: user-guide/optimization.md
+      - VMAT and IMRT with apertures: user-guide/vmat-imrt-scp.md
+      - Evaluation and visualization: user-guide/evaluation.md
+      - Export to a TPS: user-guide/export.md
+      - 3D Slicer: user-guide/slicer.md
+      - AI module: user-guide/ai-module.md
+  - API reference:
+      - api/index.md
+      - portpy.photon:
+          - DataExplorer: api/data_explorer.md
+          - CT: api/ct.md
+          - Structures: api/structures.md
+          - Beams: api/beams.md
+          - InfluenceMatrix: api/influence_matrix.md
+          - Plan: api/plan.md
+          - ClinicalCriteria: api/clinical_criteria.md
+          - Optimization: api/optimization.md
+          - Evaluation: api/evaluation.md
+          - Visualization: api/visualization.md
+      - portpy.photon.vmat_scp: api/vmat_scp.md
+      - portpy.photon.imrt_scp: api/imrt_scp.md
+      - portpy.photon.utils: api/utils.md
+      - portpy.ai: api/ai.md
+  - Ecosystem: ecosystem/index.md
+  - Publications: publications.md
+  - Community:
+      - community/index.md
+      - Contributing: community/contributing.md
+      - Code of conduct: community/code-of-conduct.md
+      - Changelog: community/changelog.md
 
-
-  
-
-
-# --------MkDocs plugins used to enhance functionality --------
-
+# ---------------------------------------------------------------------------
 plugins:
-  - search                                              # Adds search functionality
-  - mkdocstrings:                                       # Automatically builds API documentation from Python docstrings in the 'portpy' package
+  - search
+  - tags
+  - minify:
+      minify_html: true
+  - mkdocs-jupyter:
+      include: ["tutorials/notebooks/*.ipynb"]
+      execute: false
+      include_source: true
+      include_requirejs: true
+      ignore_h1_titles: false
+  - mkdocstrings:
+      default_handler: python
       handlers:
         python:
-          paths: [portpy]                               # Specify the path to the Python package for API documentation  
-  - awesome-pages                                       # Allows for easy creation of a multi-level navigation structure with .pages files
-  - minify                                              # Minifies HTML, CSS, and JavaScript files for faster loading
-  - mermaid2                                            # Enables rendering of Mermaid diagrams in Markdown files
-  - mkdocs-jupyter                                      # Allows for embedding Jupyter notebooks in Markdown files
- # - mike                                                # Used for versioning the documentation
-  - tags                                                # Adds support for tagging pages in the documentation
+          paths: [portpy_src, ../PortPy]
+          options:
+            docstring_style: sphinx
+            docstring_options:
+              warn_unknown_params: false
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            members_order: source
+            group_by_category: true
+            show_signature_annotations: true
+            separate_signature: true
+            signature_crossrefs: true
+            filters: ["!^_"]
+            merge_init_into_class: true
+            show_if_no_docstring: false
 
-# ---- Markdown Extensions ----
-
-markdown_extensions:                                    # Adds features to Markdown rendering
-  - admonition                                          # Enables note, warning, and tip blocks
-  - codehilite                                          # Syntax highlighting for code blocks  
-  - footnotes                                           # Enables footnotes in Markdown
-  - toc:                                                # Table of contents settings
+# ---------------------------------------------------------------------------
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - tables
+  - def_list
+  - toc:
       permalink: true
-      toc_depth: 2
-  - pymdownx.superfences                                # Enables nested code blocks
-  - pymdownx.highlight                                  # Syntax highlighting for code blocks
-  - pymdownx.details                                    # Expandable details blocks
-  - pymdownx.tabbed:                                     # Tabbed content blocks
-     alternate_style: true
+      toc_depth: 3
   - pymdownx.arithmatex:
-     inline_syntax: ['dollar']
+      generic: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.keys
 
-
-# -------- Extra Site Settings --------
-
+# ---------------------------------------------------------------------------
 extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/PortPy-Project/PortPy
+      name: PortPy on GitHub
     - icon: fontawesome/brands/python
-      link: https://pypi.org/project/portpy-photon/
-  arithmatex:
-    inline: '$'
-    block: '$$'
+      link: https://pypi.org/project/portpy/
+      name: portpy on PyPI
+    - icon: simple/huggingface
+      link: https://huggingface.co/datasets/PortPy-Project/PortPy_Dataset
+      name: Benchmark dataset on Hugging Face
+  generator: false
 
-extra_javascript: # Include custom JavaScript files
+extra_javascript:
   - js/extra.js
-  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+  - js/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
-extra_css: # Include custom CSS files
+extra_css:
   - styles/extra.css

@@ -174,3 +174,10 @@ cython_debug/
 .pypirc
 
 .idea/
+
+# Generated at build time by scripts/sync_portpy.py (do not commit)
+docs/tutorials/notebooks/
+docs/community/changelog.md
+docs/community/contributing.md
+docs/community/code-of-conduct.md
+portpy_src/
